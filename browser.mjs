@@ -1,0 +1,35 @@
+import {preview} from 'vite';
+import {chromium,expect} from '@playwright/test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+const server=await preview({base:'./',preview:{host:'127.0.0.1',port:0}});
+const port=server.httpServer.address().port;
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'msedge',headless:true});
+try {
+ const page=await browser.newPage({viewport:{width:1366,height:900}}), errors=[];
+ page.on('pageerror',err=>errors.push(err.message));
+ await page.goto('http://127.0.0.1:'+port);
+ await page.evaluate(()=>document.fonts.ready);
+ await fs.mkdir('proof',{recursive:true});
+ const slip=page.locator('.slip');
+ await expect(slip).toContainText('10:25–10:45');await expect(slip).toContainText('Arun');
+ await page.screenshot({path:'proof/desktop.png',fullPage:true});
+ await page.getByRole('button',{name:'Rain closes the yard'}).click();
+ await expect(page.locator('.station.closed').filter({hasText:'RAIN CLOSED'})).toHaveCount(2);
+ await page.getByRole('button',{name:'Open relief station'}).click();
+ await expect(slip).toContainText('10:00–10:20');await expect(slip).toContainText('Tess');
+ await page.getByRole('button',{name:'Assign Pocket radio to Extraction bench',exact:true}).click();
+ await expect(slip).toContainText('10:25–10:45');
+ await page.locator('.job').filter({hasText:'Pocket radio'}).dragTo(page.getByRole('button',{name:'Assign Pocket radio to Relief bench',exact:true}));
+ await expect(slip).toContainText('10:00–10:20');
+ await page.getByRole('button',{name:'Issue 5 job tickets'}).click();await expect(slip).toHaveCount(5);
+ await expect(slip.filter({hasText:'Clock case'})).toContainText('10:35–10:45');
+ await page.emulateMedia({media:'print'});await expect(page.locator('.board')).toBeHidden();await expect(slip.first()).toBeVisible();await page.emulateMedia({media:'screen'});
+ await page.getByRole('button',{name:'Open relief station'}).click();await expect(slip).toHaveCount(1);await expect(slip).toContainText('10:25–10:45');
+ await page.setViewportSize({width:390,height:844});await page.reload();await page.locator('h1').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'mobile horizontal overflow');
+ await page.screenshot({path:'proof/mobile.png',fullPage:true});
+ assert.deepEqual(errors,[]);
+ console.log('Verified production build on desktop and mobile, interactive controls, printed state, and no page exceptions.');
+} finally {await browser.close();await new Promise(r=>server.httpServer.close(r))}

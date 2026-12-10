@@ -1,0 +1,17 @@
+{
+  "request": {
+    "model": "qwen2.5:3b",
+    "stream": false,
+    "system": "You compose interactive interfaces in OpenUI Lang. Return only one statement, no markdown. The positional arguments are a JSON array of section identifiers and a short plain English heading in double quotes. Use every listed section exactly once. Example syntax: root = Example([\"alpha\",\"beta\",\"gamma\"],\"Your route\")",
+    "prompt": "For this situation: Rain closed the courtyard tables at the repair café. Issue a ticket for indoor work showing where and when to go and which equipment is available. Label it generically as an indoor job ticket, including for jobs already indoors. Compose root = ShelterTickets(sections,heading). The only available section identifiers are assignment, call, equipment. Choose a useful order and write a 2 to 5 word heading. Output one statement.",
+    "options": {
+      "temperature": 0,
+      "seed": 42,
+      "num_predict": 150
+    },
+    "keep_alive": "2m"
+  },
+  "model": "qwen2.5:3b",
+  "createdAt": "2026-12-10T17:01:56.0961699Z",
+  "response": "root = ShelterTickets([\"assignment\",\"equipment\",\"call\"],\"Indoor Job Ticket\")"
+}

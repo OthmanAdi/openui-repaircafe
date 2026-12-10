@@ -1,0 +1,16 @@
+{
+  "title": "Repair Café — Bench Board",
+  "oneLine": "Move repair jobs between staffed workstations as rain closes the yard.",
+  "hook": "Five neighbours, two solder jobs, one extraction bench. Then it rains.",
+  "howToTry": "Close the courtyard, inspect the radio’s 10:25 wait, then open the staffed relief station and issue the new tickets.",
+  "outputs": [
+    "Staffed workstation roster",
+    "Five timed printable job slips",
+    "Equipment-aware assignments"
+  ],
+  "filmSteps": [
+    "Select the pocket radio. Both solder jobs compete for Arun’s extractor.",
+    "Close the courtyard. Three ordinary jobs now share one table.",
+    "Open the relief bench. The radio moves to Tess at 10:00; issue five slips."
+  ]
+}
